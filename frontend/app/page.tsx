@@ -9,6 +9,7 @@ export default function DashboardPage() {
   const [summary, setSummary] = useState<Summary | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [dueOnly, setDueOnly] = useState(false);
 
   const refresh = useCallback(async () => {
     try {
@@ -48,10 +49,17 @@ export default function DashboardPage() {
 
   if (loading) return <p className="muted">Loading…</p>;
 
+  // Progress is measured against the habits actually due today, so a rest day
+  // doesn't count against the user.
+  const denominator = summary?.due_today ?? 0;
   const pct =
-    summary && summary.total_habits > 0
-      ? Math.round((summary.done_today / summary.total_habits) * 100)
+    summary && denominator > 0
+      ? Math.round((summary.done_today / denominator) * 100)
       : 0;
+
+  const visible = summary
+    ? summary.habits.filter((h) => !dueOnly || h.due_today)
+    : [];
 
   return (
     <main>
@@ -59,18 +67,40 @@ export default function DashboardPage() {
 
       {summary && summary.total_habits > 0 && (
         <div className="progress-banner">
-          <strong>
-            {summary.done_today} of {summary.total_habits} done today
-          </strong>
-          <span className="muted"> — {summary.date}</span>
+          <div className="banner-head">
+            <strong>
+              {summary.done_today} of {denominator} due today
+            </strong>
+            <span className="muted">{summary.date}</span>
+          </div>
           <div className="progress-track">
             <div className="progress-fill" style={{ width: `${pct}%` }} />
+          </div>
+          <div className="banner-foot">
+            {summary.at_risk > 0 ? (
+              <span className="risk-note">
+                ⚠ {summary.at_risk} {summary.at_risk === 1 ? "streak" : "streaks"} at
+                risk today
+              </span>
+            ) : (
+              <span className="muted">Nothing at risk right now.</span>
+            )}
+            {summary.total_habits > denominator && (
+              <label className="toggle-filter">
+                <input
+                  type="checkbox"
+                  checked={dueOnly}
+                  onChange={(e) => setDueOnly(e.target.checked)}
+                />
+                Only show what&rsquo;s due
+              </label>
+            )}
           </div>
         </div>
       )}
 
       <div className="habit-list">
-        {summary?.habits.map((habit) => (
+        {visible.map((habit) => (
           <HabitCard key={habit.id} habit={habit} onToggle={handleToggle} />
         ))}
       </div>
@@ -78,6 +108,12 @@ export default function DashboardPage() {
       {summary && summary.total_habits === 0 && (
         <div className="empty-state">
           <p>No habits yet. Add your first one below 👇</p>
+        </div>
+      )}
+
+      {summary && summary.total_habits > 0 && visible.length === 0 && (
+        <div className="empty-state">
+          <p>Nothing due today — enjoy the rest day.</p>
         </div>
       )}
 

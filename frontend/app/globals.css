@@ -274,3 +274,261 @@ button.danger {
   gap: 1rem;
   margin: 1rem 0;
 }
+
+/* ---- schedules, badges and rest days ---- */
+
+.habit-card.off-duty {
+  opacity: 0.62;
+}
+
+.badge-row {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-left: 0.5rem;
+  vertical-align: middle;
+}
+
+.badge {
+  background: var(--border);
+  border-radius: 999px;
+  color: var(--text-dim);
+  font-size: 0.72rem;
+  padding: 0.12rem 0.5rem;
+  white-space: nowrap;
+}
+
+.badge.frozen {
+  background: #0e2a3a;
+  color: #7dd3fc;
+}
+
+.badge.risk {
+  background: #3a1f0e;
+  color: #fbbf24;
+}
+
+/* Days off the schedule are dimmed, not shown as failures. */
+.week-dot.off-schedule,
+.heatmap-cell.off-schedule {
+  background: transparent;
+  border: 1px dashed var(--border);
+}
+
+.week-dot.off-schedule.on,
+.heatmap-cell.off-schedule.on {
+  border-style: solid;
+}
+
+/* ---- dashboard banner ---- */
+
+.banner-head,
+.banner-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.banner-foot {
+  margin-top: 0.6rem;
+  font-size: 0.85rem;
+}
+
+.risk-note {
+  color: #fbbf24;
+  font-size: 0.85rem;
+}
+
+.toggle-filter {
+  color: var(--text-dim);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+/* ---- new-habit form with schedule options ---- */
+
+.new-habit-form {
+  display: block;
+}
+
+.new-habit-row {
+  display: flex;
+  gap: 0.6rem;
+}
+
+button.ghost {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text-dim);
+  padding: 0.7rem 1rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+button.ghost:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+.options-panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-top: 0.75rem;
+  padding: 1rem 1.25rem;
+}
+
+.schedule-fields {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.field-label {
+  color: var(--text-dim);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.field-hint {
+  color: var(--text-dim);
+  font-size: 0.78rem;
+}
+
+.field-hint.warn {
+  color: #fbbf24;
+}
+
+.inline-field {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.schedule-fields select,
+.schedule-fields input[type="number"] {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 0.9rem;
+  padding: 0.45rem 0.6rem;
+}
+
+.schedule-fields input[type="number"] {
+  width: 5rem;
+}
+
+.weekday-picker {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.weekday-chip {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 0.8rem;
+  height: 32px;
+  width: 32px;
+}
+
+.weekday-chip.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+
+/* ---- insights ---- */
+
+.insights {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+}
+
+.insights-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.insights h2 {
+  font-size: 1rem;
+}
+
+.trend {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.trend.rising { color: var(--green); }
+.trend.falling { color: #fbbf24; }
+.trend.steady { color: var(--text-dim); }
+
+.trend .muted {
+  font-weight: 400;
+}
+
+.weekday-bars {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.5rem;
+  margin: 1rem 0 0.75rem;
+}
+
+.weekday-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.bar-track {
+  background: var(--border);
+  border-radius: 6px;
+  display: flex;
+  align-items: flex-end;
+  height: 72px;
+  overflow: hidden;
+  width: 100%;
+}
+
+.bar-fill {
+  background: var(--accent);
+  border-radius: 6px;
+  width: 100%;
+  transition: height 0.3s ease;
+}
+
+.bar-label,
+.bar-value {
+  color: var(--text-dim);
+  font-size: 0.72rem;
+}
+
+.detail-header h1 {
+  font-size: 1.5rem;
+  margin-bottom: 0.4rem;
+}
+
+.detail-header .badge-row {
+  margin-left: 0;
+}

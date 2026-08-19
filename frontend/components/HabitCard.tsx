@@ -9,9 +9,17 @@ interface Props {
   onToggle: (id: number) => void;
 }
 
+function streakLabel(habit: SummaryHabit) {
+  if (habit.current_streak === 0) return "No streak yet";
+  // "4-week streak", not "4-weeks streak" — the unit stays singular when it is
+  // hyphenated onto the count.
+  const unit = habit.streak_unit === "weeks" ? "week" : "day";
+  return `🔥 ${habit.current_streak}-${unit} streak`;
+}
+
 export default function HabitCard({ habit, onToggle }: Props) {
   return (
-    <div className="habit-card">
+    <div className={`habit-card${habit.due_today ? "" : " off-duty"}`}>
       <button
         className={`check-btn${habit.checked_today ? " checked" : ""}`}
         onClick={() => onToggle(habit.id)}
@@ -28,9 +36,21 @@ export default function HabitCard({ habit, onToggle }: Props) {
           </div>
         </Link>
         <div className="streak">
-          {habit.current_streak > 0
-            ? `🔥 ${habit.current_streak}-day streak`
-            : "No streak yet"}
+          {streakLabel(habit)}
+          <span className="badge-row">
+            <span className="badge">{habit.schedule_label}</span>
+            {!habit.due_today && <span className="badge">Rest day</span>}
+            {habit.streak_protected && (
+              <span className="badge frozen" title="A freeze is holding this streak">
+                ❄ Frozen
+              </span>
+            )}
+            {habit.at_risk && (
+              <span className="badge risk" title={habit.risk_reason}>
+                At risk
+              </span>
+            )}
+          </span>
         </div>
       </div>
       <WeekStrip week={habit.week} color={habit.color} />

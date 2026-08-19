@@ -21,6 +21,10 @@ jobs:
           cache-dependency-path: backend/requirements.txt
       - run: pip install -r requirements.txt
       - run: python manage.py check
+      # A model change without its migration passes tests locally and breaks the
+      # first deploy, so fail here instead.
+      - name: Check for missing migrations
+        run: python manage.py makemigrations --check --dry-run
       - run: python manage.py test --verbosity 2
 
   frontend:

@@ -3,8 +3,14 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { api, Habit, HabitStats } from "@/lib/api";
+import { api, Habit, HabitInsights, HabitStats } from "@/lib/api";
 import Heatmap from "@/components/Heatmap";
+import InsightsPanel from "@/components/InsightsPanel";
+
+function streakUnitLabel(stats: HabitStats) {
+  const unit = stats.streak_unit === "weeks" ? "week" : "day";
+  return `Current streak (${unit}s)`;
+}
 
 export default function HabitDetailPage() {
   const params = useParams<{ id: string }>();
@@ -13,13 +19,19 @@ export default function HabitDetailPage() {
 
   const [habit, setHabit] = useState<Habit | null>(null);
   const [stats, setStats] = useState<HabitStats | null>(null);
+  const [insights, setInsights] = useState<HabitInsights | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     try {
-      const [h, s] = await Promise.all([api.getHabit(id), api.getStats(id)]);
+      const [h, s, i] = await Promise.all([
+        api.getHabit(id),
+        api.getStats(id),
+        api.getInsights(id),
+      ]);
       setHabit(h);
       setStats(s);
+      setInsights(i);
       setError(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to load habit.");
@@ -65,10 +77,25 @@ export default function HabitDetailPage() {
       <Link href="/" className="back-link">← Back to dashboard</Link>
 
       <div className="detail-header">
-        <h1>
-          {habit.emoji && <span>{habit.emoji} </span>}
-          {habit.name}
-        </h1>
+        <div>
+          <h1>
+            {habit.emoji && <span>{habit.emoji} </span>}
+            {habit.name}
+          </h1>
+          <div className="badge-row">
+            <span className="badge">{stats.schedule_label}</span>
+            <span className="badge" title="Days are counted in this time zone">
+              🌍 {stats.timezone}
+            </span>
+            {!habit.due_today && <span className="badge">Rest day</span>}
+            {stats.streak_protected && (
+              <span className="badge frozen">
+                ❄ Held by {stats.freezes_used}{" "}
+                {stats.freezes_used === 1 ? "freeze" : "freezes"}
+              </span>
+            )}
+          </div>
+        </div>
         <button
           className={`check-btn${habit.checked_today ? " checked" : ""}`}
           onClick={handleToggleToday}
@@ -82,7 +109,7 @@ export default function HabitDetailPage() {
       <div className="stats-grid">
         <div className="stat-tile">
           <div className="stat-value">🔥 {stats.current_streak}</div>
-          <div className="stat-label">Current streak</div>
+          <div className="stat-label">{streakUnitLabel(stats)}</div>
         </div>
         <div className="stat-tile">
           <div className="stat-value">{stats.longest_streak}</div>
@@ -96,12 +123,19 @@ export default function HabitDetailPage() {
           <div className="stat-value">
             {Math.round(stats.completion_rate_30d * 100)}%
           </div>
-          <div className="stat-label">Last 30 days</div>
+          <div className="stat-label">Last 30 days on schedule</div>
         </div>
       </div>
 
-      <h2 style={{ fontSize: "1rem", marginTop: "1rem" }}>Last 13 weeks</h2>
+      {insights && <InsightsPanel insights={insights} />}
+
+      <h2 style={{ fontSize: "1rem", marginTop: "1.5rem" }}>Last 13 weeks</h2>
       <Heatmap history={stats.history} color={habit.color} />
+      {stats.history.some((day) => !day.due) && (
+        <p className="muted">
+          Outlined squares are days this habit wasn&rsquo;t scheduled for.
+        </p>
+      )}
 
       <div style={{ marginTop: "2rem" }}>
         <button className="danger" onClick={handleDelete}>
